@@ -1,0 +1,29 @@
+services:
+  guias-backend:
+    build: .
+    image: gestion-guias-despacho:1.0.0
+    container_name: guias-backend
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      SERVER_PORT: 8080
+      # Azure AD B2C
+      AZURE_B2C_ISSUER_URI: ${AZURE_B2C_ISSUER_URI}
+      AZURE_B2C_JWK_SET_URI: ${AZURE_B2C_JWK_SET_URI}
+      AZURE_B2C_AUDIENCE: ${AZURE_B2C_AUDIENCE}
+      APP_ROLE_DESCARGAS: ${APP_ROLE_DESCARGAS}
+      APP_ROLE_GESTOR: ${APP_ROLE_GESTOR}
+      # AWS S3
+      AWS_REGION: ${AWS_REGION}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5

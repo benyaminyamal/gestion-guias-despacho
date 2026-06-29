@@ -1,0 +1,68 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: gestion-guias-despacho
+
+  datasource:
+    url: jdbc:h2:mem:guiasdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Azure AD B2C: URI del emisor del token. Ej:
+          # https://<tenant>.b2clogin.com/<tenant-id>/v2.0/
+          issuer-uri: ${AZURE_B2C_ISSUER_URI:}
+          # Conjunto de claves publicas (JWKS) para validar la firma del JWT. Ej:
+          # https://<tenant>.b2clogin.com/<tenant>.onmicrosoft.com/<policy>/discovery/v2.0/keys
+          jwk-set-uri: ${AZURE_B2C_JWK_SET_URI:}
+          # Audiencia esperada (Application/Client ID de la API registrada en Azure)
+          audiences: ${AZURE_B2C_AUDIENCE:}
+
+# Configuracion de la integracion con AWS S3
+aws:
+  region: ${AWS_REGION:us-east-1}
+  s3:
+    bucket: ${AWS_S3_BUCKET:guias-despacho-bucket}
+    # En AWS Academy / EC2 con IAM Role se dejan vacias y se usan las credenciales del entorno.
+    access-key: ${AWS_ACCESS_KEY_ID:}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:}
+    session-token: ${AWS_SESSION_TOKEN:}
+
+# Nombres de los App Roles definidos en Azure AD B2C / Entra ID.
+app:
+  roles:
+    # Rol que SOLO puede descargar guias.
+    descargas: ${APP_ROLE_DESCARGAS:Guias.Descargar}
+    # Rol que puede usar el resto de endpoints (crear, subir, modificar, eliminar, consultar).
+    gestor: ${APP_ROLE_GESTOR:Guias.Gestionar}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    org.springframework.security: INFO
+    com.transportes.guias: DEBUG

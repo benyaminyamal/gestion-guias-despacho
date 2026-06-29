@@ -1,0 +1,104 @@
+{
+  "info": {
+    "name": "Guías de Despacho - Cloud Native",
+    "description": "Colección para probar el backend de gestión de guías de despacho securitizado con Azure AD B2C y expuesto vía AWS API Gateway. Configure las variables {{baseUrl}}, {{token_gestor}} y {{token_descargas}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "token_gestor", "value": "PEGAR_JWT_DEL_ROL_GESTOR", "type": "string" },
+    { "key": "token_descargas", "value": "PEGAR_JWT_DEL_ROL_DESCARGAS", "type": "string" },
+    { "key": "guiaId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Crear guía (rol Gestor)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token_gestor}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transportista\": \"Transportes del Sur SpA\",\n  \"origen\": \"Santiago\",\n  \"destino\": \"Concepción\",\n  \"descripcionCarga\": \"10 pallets de repuestos automotrices\",\n  \"fechaDespacho\": \"2026-06-30\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/guias", "host": ["{{baseUrl}}"], "path": ["api", "guias"] }
+      }
+    },
+    {
+      "name": "2. Subir guía a S3 (rol Gestor)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token_gestor}}" } ],
+        "url": { "raw": "{{baseUrl}}/api/guias/{{guiaId}}/subir", "host": ["{{baseUrl}}"], "path": ["api", "guias", "{{guiaId}}", "subir"] }
+      }
+    },
+    {
+      "name": "3. Descargar guía (rol Descargas)",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token_descargas}}" } ],
+        "url": { "raw": "{{baseUrl}}/api/guias/{{guiaId}}/descargar", "host": ["{{baseUrl}}"], "path": ["api", "guias", "{{guiaId}}", "descargar"] }
+      }
+    },
+    {
+      "name": "4. Modificar guía (rol Gestor)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token_gestor}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transportista\": \"Transportes del Sur SpA\",\n  \"origen\": \"Santiago\",\n  \"destino\": \"Temuco\",\n  \"descripcionCarga\": \"12 pallets de repuestos automotrices\",\n  \"fechaDespacho\": \"2026-07-01\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/guias/{{guiaId}}", "host": ["{{baseUrl}}"], "path": ["api", "guias", "{{guiaId}}"] }
+      }
+    },
+    {
+      "name": "5. Eliminar guía (rol Gestor)",
+      "request": {
+        "method": "DELETE",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token_gestor}}" } ],
+        "url": { "raw": "{{baseUrl}}/api/guias/{{guiaId}}", "host": ["{{baseUrl}}"], "path": ["api", "guias", "{{guiaId}}"] }
+      }
+    },
+    {
+      "name": "6. Consultar por transportista y fecha (rol Gestor)",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token_gestor}}" } ],
+        "url": {
+          "raw": "{{baseUrl}}/api/guias?transportista=Transportes del Sur SpA&fecha=2026-06-30",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "guias"],
+          "query": [
+            { "key": "transportista", "value": "Transportes del Sur SpA" },
+            { "key": "fecha", "value": "2026-06-30" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. (Negativo) Descargar con rol Gestor -> 403",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token_gestor}}" } ],
+        "url": { "raw": "{{baseUrl}}/api/guias/{{guiaId}}/descargar", "host": ["{{baseUrl}}"], "path": ["api", "guias", "{{guiaId}}", "descargar"] },
+        "description": "Demuestra que el rol Gestor NO puede descargar (debe retornar 403 Forbidden)."
+      }
+    },
+    {
+      "name": "8. (Negativo) Crear sin token -> 401",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": { "raw": "{{baseUrl}}/api/guias", "host": ["{{baseUrl}}"], "path": ["api", "guias"] },
+        "description": "Sin Authorization debe retornar 401 Unauthorized."
+      }
+    }
+  ]
+}

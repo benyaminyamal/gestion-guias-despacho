@@ -1,0 +1,28 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IntelliJ / Eclipse / VSCode ###
+.idea/
+*.iws
+*.iml
+*.ipr
+.classpath
+.project
+.settings/
+.vscode/
+bin/
+
+### Logs / OS ###
+*.log
+.DS_Store
+
+### Secrets / entorno ###
+.env
+*.env
+!.env.example
+
+### Build ###
+build/
+out/
